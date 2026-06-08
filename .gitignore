@@ -1,0 +1,75 @@
+# ============================================================================
+# Practica Infinity Doors — .gitignore
+# ============================================================================
+
+# === Laravel / PHP ===
+infinity-laravel/vendor/
+infinity-laravel/node_modules/
+infinity-laravel/.env
+infinity-laravel/.env.backup
+infinity-laravel/.env.production
+infinity-laravel/.phpunit.result.cache
+infinity-laravel/Homestead.json
+infinity-laravel/Homestead.yaml
+infinity-laravel/auth.json
+infinity-laravel/npm-debug.log
+infinity-laravel/yarn-error.log
+infinity-laravel/.idea
+infinity-laravel/.vscode
+infinity-laravel/.phpactor.json
+
+# Storage runtime (logs, cache, sessions, framework files)
+infinity-laravel/storage/*.key
+infinity-laravel/storage/pail/
+infinity-laravel/storage/framework/cache/data/*
+infinity-laravel/storage/framework/sessions/*
+infinity-laravel/storage/framework/views/*
+infinity-laravel/storage/framework/testing/*
+infinity-laravel/storage/logs/*
+!infinity-laravel/storage/framework/cache/data/.gitignore
+!infinity-laravel/storage/framework/sessions/.gitignore
+!infinity-laravel/storage/framework/views/.gitignore
+!infinity-laravel/storage/framework/testing/.gitignore
+!infinity-laravel/storage/logs/.gitignore
+
+# Bootstrap cache
+infinity-laravel/bootstrap/cache/*.php
+!infinity-laravel/bootstrap/cache/.gitignore
+
+# Vite build artifacts (regenerate cu npm run build)
+infinity-laravel/public/build/
+infinity-laravel/public/hot
+
+# === Python / scripturi testare ===
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.egg-info/
+
+# === Sistem / editor ===
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# === Temporare ===
+/tmp/
+*.log
+*.tmp
+
+# === Raport — păstrăm .docx generat pentru reproducibilitate, dar nu cache word ===
+~$*.docx
+~$*.doc
+
+# === IMPORTANT: păstrăm aceste fișiere ===
+# - infinity-laravel/database/sql/infinity.sql (schema BD)
+# - infinity-laravel/public/assets/img/produse/*.jpg (pozele produselor)
+# - raport/Raport-stagiu-practica.docx (raportul final)
+# - raport/testare/ (toate dovezile testării)

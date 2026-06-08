@@ -1,0 +1,107 @@
+=== Latență reală cu curl (mai precisă decât Python urllib) ===
+  / → ms
+  /catalog → ms
+  /produs/usa-paint-2-plina-alba → ms
+  /admin/login → ms
+
+=== AS20: Verificare resurse externe (CDN, fonts, hărți) ===
+  [200]  https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css...
+  [200]  https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.j...
+  [200]  https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.cs...
+  [200]  https://fonts.googleapis.com/css2?family=Playfair+Display...
+  [200]  https://fonts.googleapis.com/css2?family=Inter...
+  [200]  https://maps.google.com/maps?q=Cahul...
+=== Latență reală (5 măsurători per pagină) ===
+  Pagina: /
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; print(float(sys.stdin.read()))
+                      ~~~~~^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '0.465854*1000\n'
+    Run 1: 0ms
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; print(float(sys.stdin.read()))
+                      ~~~~~^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '0.405011*1000\n'
+    Run 2: 0ms
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; print(float(sys.stdin.read()))
+                      ~~~~~^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '0.418855*1000\n'
+    Run 3: 0ms
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; print(float(sys.stdin.read()))
+                      ~~~~~^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '0.405669*1000\n'
+    Run 4: 0ms
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; print(float(sys.stdin.read()))
+                      ~~~~~^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '0.410896*1000\n'
+    Run 5: 0ms
+  Pagina: /catalog
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; print(float(sys.stdin.read()))
+                      ~~~~~^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '0.422699*1000\n'
+    Run 1: 0ms
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; print(float(sys.stdin.read()))
+                      ~~~~~^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '0.408218*1000\n'
+    Run 2: 0ms
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; print(float(sys.stdin.read()))
+                      ~~~~~^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '0.437563*1000\n'
+    Run 3: 0ms
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; print(float(sys.stdin.read()))
+                      ~~~~~^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '0.408254*1000\n'
+    Run 4: 0ms
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; print(float(sys.stdin.read()))
+                      ~~~~~^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '0.425074*1000\n'
+    Run 5: 0ms
+  Pagina: /produs/usa-paint-2-plina-alba
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; print(float(sys.stdin.read()))
+                      ~~~~~^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '0.411141*1000\n'
+    Run 1: 0ms
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; print(float(sys.stdin.read()))
+                      ~~~~~^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '0.432223*1000\n'
+    Run 2: 0ms
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; print(float(sys.stdin.read()))
+                      ~~~~~^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '0.419833*1000\n'
+    Run 3: 0ms
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; print(float(sys.stdin.read()))
+                      ~~~~~^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '0.418343*1000\n'
+    Run 4: 0ms
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; print(float(sys.stdin.read()))
+                      ~~~~~^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '0.410484*1000\n'
+    Run 5: 0ms

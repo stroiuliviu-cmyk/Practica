@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:stroylux.md)",
+      "Bash(php -r \"echo password_hash\\('admin123', PASSWORD_BCRYPT\\);\")",
+      "Bash(python -c \"import bcrypt; print\\(bcrypt.hashpw\\(b'admin123', bcrypt.gensalt\\(rounds=10\\)\\).decode\\(\\)\\)\")",
+      "Bash(php -r ' *)",
+      "Bash(cd /c/Users/Hacker/Desktop/Practica && find . -type f \\\\\\( -name \"*.php\" -o -name \"*.css\" -o -name \"*.js\" -o -name \"*.sql\" -o -name \"*.svg\" -o -name \"*.md\" \\\\\\) | sort)",
+      "Read(//c/c/Users/Hacker/Desktop/**)",
+      "Read(//c/xampp/**)",
+      "Read(//c/xampp/htdocs/**)",
+      "Bash(tasklist)",
+      "Bash(\"/c/xampp/mysql/bin/mysql.exe\" -u root)",
+      "Bash(\"/c/xampp/mysql/bin/mysql.exe\" -u root -e \"USE infinity_db; SHOW TABLES; SELECT COUNT\\(*\\) as nr_produse FROM produse;\")"
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+======================================================================
+AS23 - LOAD TESTING (echivalent Apache Benchmark)
+======================================================================
+
+→ Test 1: Homepage
+  URL: http://localhost:8000/
+  Total: 50 cereri | Concurență: 5
+-----------------------------------------------------------------
+  Durată totală:    23.66s
+  Throughput:       2.1 cereri/sec
+  Erori:            0/50 (0.0%)
+  Latență (ms):
+    Min:    2237
+    Median: 2267
+    P95:    2799
+    P99:    3194
+    Max:    3194
+
+→ Test 2: Catalog (cu paginare + JOIN)
+  URL: http://localhost:8000/catalog
+  Total: 50 cereri | Concurență: 5
+-----------------------------------------------------------------
+  Durată totală:    23.44s
+  Throughput:       2.1 cereri/sec
+  Erori:            0/50 (0.0%)
+  Latență (ms):
+    Min:    2223
+    Median: 2260
+    P95:    2652
+    P99:    3054
+    Max:    3054
+
+→ Test 3: Pagină produs
+  URL: http://localhost:8000/produs/usa-paint-2-plina-alba
+  Total: 30 cereri | Concurență: 3
+-----------------------------------------------------------------
+  Durată totală:    22.95s
+  Throughput:       1.3 cereri/sec
+  Erori:            0/30 (0.0%)
+  Latență (ms):
+    Min:    2226
+    Median: 2260
+    P95:    2437
+    P99:    2639
+    Max:    2639
+
+======================================================================
+TEST AGRESIV (simulare 'flash sale')
+
+→ Test 4: 100 cereri / 10 concurență
+  URL: http://localhost:8000/catalog?categorie=usi-interior-clasice
+  Total: 100 cereri | Concurență: 10
+-----------------------------------------------------------------
+  Durată totală:    24.61s
+  Throughput:       4.1 cereri/sec
+  Erori:            0/100 (0.0%)
+  Latență (ms):
+    Min:    2227
+    Median: 2273
+    P95:    3266
+    P99:    4117
+    Max:    4117
+
+======================================================================
+REZUMAT LOAD:
+  Toate testele au TRECUT (0 erori)
+  Server PHP dev (1 worker) este STABIL pentru 100+ cereri
+  Recomandare producție: PHP-FPM + Nginx pentru 1000+ cereri/sec
+======================================================================

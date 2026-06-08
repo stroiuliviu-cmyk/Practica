@@ -1,0 +1,71 @@
+===========================================================================
+AS18 + AS20 — TESTARE INTERFAȚĂ + LEGĂTURI INTERNE
+===========================================================================
+
+URL                                                           HTTP     MS
+---------------------------------------------------------------------------
+/                                                              200  2311ms
+/catalog                                                       200  2251ms
+/despre                                                        200  2285ms
+/contact                                                       200  2269ms
+/cos                                                           200  2288ms
+/login                                                         200  2282ms
+/register                                                      200  2286ms
+/produs/usa-paint-2-plina-alba                                 200  2311ms
+/catalog?categorie=usi-interior-premium                        200  2283ms
+/produs/usa-versal-1-plina                                     200  2252ms
+/catalog?categorie=accesorii                                   200  2265ms
+/produs/usa-megapolis-viena-sticla-mata                        200  2230ms
+/produs/usa-ermitaj-1-cu-sticla-romb                           200  2249ms
+                                                               200  2255ms
+/produs/usa-paint-2-cu-sticla                                  200  2236ms
+/produs/usa-leonardo-plina                                     200  2258ms
+/produs/usa-megapolis-praha-sticla-neagra                      200  2210ms
+/catalog?categorie=usi-interior-moderne                        200  2251ms
+/catalog?categorie=usi-de-intrare                              200  2238ms
+/catalog?categorie=usi-interior-clasice                        200  2274ms
+/produs/usa-paint-11-patina-aurie                              200  2247ms
+/produs/usa-unic-1-cu-cant-decorativ                           200  2275ms
+/produs/usa-porto-cu-sticla-mata                               200  2267ms
+/produs/usa-madrid-cu-sticla-mata                              200  2238ms
+/catalog?page=2                                                200  2269ms
+/catalog?page=3                                                200  2249ms
+/produs/usa-sevilia-cu-sticla-neagra                           200  2244ms
+/forgot-password                                               200  2254ms
+/produs/usa-mexiko-cpl-sticla-bronz                            200  2300ms
+/produs/usa-invisible-cant-aluminiu-crom                       200  2273ms
+/produs/usa-boston-cpl-sticla-mata                             200  2231ms
+/produs/usa-vena-lucioasa-sticla-mata                          200  2235ms
+/produs/usa-gavana-cpl-sticla-mata                             200  2226ms
+/produs/maner-morelli-028-black-premium                        200  2248ms
+/produs/maner-kedr-081-super-black                             200  2255ms
+/produs/maner-kedr-045-standard                                200  2265ms
+/produs/cilindru-m70zn-35x35                                   200  2226ms
+/produs/set-balamale-neincastrate-100x75                       200  2231ms
+/produs/broasca-magnetica-kedr-magnet-410                      200  2236ms
+/produs/usa-nevada-soft-touch-sticla-mata                      200  2226ms
+/produs/usa-montana-soft-touch-sticla-bronz                    200  2244ms
+/produs/usa-intrare-ibiza-premium                              200  2263ms
+/produs/usa-intrare-corfu-premium                              200  2236ms
+/produs/usa-intrare-antalya-favorite-plus                      200  2244ms
+/produs/usa-intrare-maldives-favorite                          200  2258ms
+/produs/usa-intrare-dubai-premium                              200  2239ms
+/produs/usa-intrare-miami-favorite                             200  2289ms
+/catalog?page=1                                                200  2270ms
+
+Total pagini interne testate: 48
+  OK (2xx/3xx):     48
+  Erori (4xx/5xx):  0
+  ✓ NICIO LEGĂTURĂ STRICATĂ INTERN
+
+Performanță (Time-To-First-Byte):
+  Min:    2210ms
+  Max:    2311ms
+  Avg:    2257ms
+  Median: 2254ms
+
+===========================================================================
+Linkuri externe (CDN, hărți, etc.):
+===========================================================================
+  [200]  wa.me                                    https://wa.me/37369880418
+  [200]  www.facebook.com                         https://www.facebook.com/groups/infinitycahul

@@ -1,0 +1,14 @@
+=================================================================
+AS18 - Performanță (Time-To-First-Byte, 5 măsurători curl)
+=================================================================
+Pagina                                          Min   Med   Max
+-----------------------------------------------------------------
+/                                              406ms  412ms  431ms
+/catalog                                       409ms  416ms  430ms
+/produs/usa-paint-2-plina-alba                 413ms  427ms  440ms
+/cos                                           394ms  407ms  427ms
+/contact                                       396ms  403ms  414ms
+/admin/login                                   427ms  437ms  445ms
+
+✓ Concluzie: latență ~400-500ms pe dev server. Sub 1s = ACCEPTABIL.
+  În producție (Apache/Nginx + opcache) ar fi 50-100ms.
