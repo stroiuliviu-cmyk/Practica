@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Produs;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Log;
 
 class CartService
 {
@@ -17,8 +18,13 @@ class CartService
 
     public function add(int $produsId, int $cantitate = 1): void
     {
+        $produs = Produs::activ()->find($produsId);
+        if (!$produs || $produs->stoc <= 0) return;
+
         $items = $this->items();
-        $items[$produsId] = ($items[$produsId] ?? 0) + $cantitate;
+        $cantitateNoua = ($items[$produsId] ?? 0) + $cantitate;
+        // Nu permitem mai mult decât stocul disponibil
+        $items[$produsId] = min($cantitateNoua, $produs->stoc);
         Session::put(self::KEY, $items);
     }
 
@@ -28,7 +34,10 @@ class CartService
         if ($cantitate <= 0) {
             unset($items[$produsId]);
         } else {
-            $items[$produsId] = $cantitate;
+            // Limităm la stocul disponibil
+            $produs = Produs::activ()->find($produsId);
+            $max = $produs ? max(1, $produs->stoc) : $cantitate;
+            $items[$produsId] = min($cantitate, $max);
         }
         Session::put(self::KEY, $items);
     }

@@ -12,7 +12,7 @@ class Produs extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'categorie_id', 'nume', 'slug', 'descriere', 'pret', 'stoc',
+        'categorie_id', 'nume', 'slug', 'cod', 'descriere', 'pret', 'stoc',
         'material', 'culoare', 'dimensiuni', 'producator',
         'imagine_principala', 'activ',
     ];
@@ -57,11 +57,19 @@ class Produs extends Model
 
     public function pretFormatat(): string
     {
-        return number_format((float) $this->pret, 2, '.', ' ') . ' MDL';
+        if ($this->pret <= 0) {
+            return 'Preț la cerere';
+        }
+        return number_format((float) $this->pret, 0, '.', ' ') . ' MDL';
     }
 
     public function inStoc(): bool
     {
         return $this->stoc > 0;
+    }
+
+    public function laCerere(): bool
+    {
+        return $this->cod === null || $this->stoc === 0;
     }
 }

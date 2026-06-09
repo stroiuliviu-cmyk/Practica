@@ -11,7 +11,19 @@
     </ol>
 </nav>
 
-<h1 class="mb-4">{{ $categorieActiva?->nume ?? 'Catalog produse' }} <small class="text-muted-soft fs-6">({{ $produse->total() }} produse)</small></h1>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="mb-0">{{ $categorieActiva?->nume ?? 'Catalog produse' }}</h1>
+        <small class="text-muted-soft">{{ $produse->total() }} {{ $produse->total() === 1 ? 'produs' : 'produse' }}</small>
+    </div>
+    <form method="get" class="d-flex gap-2" style="min-width:280px;">
+        @foreach (request()->except(['q','page']) as $k => $v)
+            <input type="hidden" name="{{ $k }}" value="{{ $v }}">
+        @endforeach
+        <input type="search" name="q" value="{{ request('q') }}" placeholder="Caută produs sau cod..." class="form-control" style="min-width:220px;">
+        <button type="submit" class="btn btn-outline-dark" style="padding:.55rem .85rem;"><i class="bi bi-search"></i></button>
+    </form>
+</div>
 
 <div class="row">
     <aside class="col-lg-3 mb-4">
@@ -95,6 +107,8 @@
                         <div class="product-card">
                             @if ($p->inStoc())
                                 <span class="badge-stock">În stoc</span>
+                            @elseif ($p->cod === null)
+                                <span class="badge-stock" style="background:rgba(255,193,7,.95);color:#5d4400;">La cerere</span>
                             @else
                                 <span class="badge-stock out">Stoc epuizat</span>
                             @endif

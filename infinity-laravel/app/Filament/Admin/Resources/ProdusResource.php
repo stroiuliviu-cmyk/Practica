@@ -49,6 +49,11 @@ class ProdusResource extends Resource
                                     ->maxLength(200)
                                     ->helperText('Generat automat din nume. Editabil dacă e nevoie.'),
                             ]),
+                            Forms\Components\TextInput::make('cod')
+                                ->label('Cod produs (furnizor)')
+                                ->maxLength(50)
+                                ->placeholder('ex. 374086')
+                                ->helperText('Lasă gol = produs „la cerere" (fără cod fix la furnizor).'),
                             Forms\Components\Select::make('categorie_id')
                                 ->label('Categorie')
                                 ->relationship('categorie', 'nume')
@@ -172,7 +177,8 @@ class ProdusResource extends Resource
                     ->searchable()
                     ->sortable()
                     ->wrap()
-                    ->weight('semibold'),
+                    ->weight('semibold')
+                    ->description(fn ($record) => $record->cod ? "Cod: {$record->cod}" : 'La cerere'),
                 Tables\Columns\TextColumn::make('categorie.nume')
                     ->label('Categorie')
                     ->badge()

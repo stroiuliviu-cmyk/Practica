@@ -1,180 +1,169 @@
 -- =====================================================================
--- Schema BD pentru site-ul Infinity (uși de interior + intrare)
--- Practica P.08.O.004 - Tehnician site-uri web
--- Date populate cu produse reale BESTDOORS din catalogul oficial
+-- Schema BD pentru site-ul Infinity Doors
+-- Practica P.08.O.004 - Tehnician site-uri web (CEITI)
+-- Catalog: 6 colectii x 7 usi = 42 produse interior (LuxDoors / Stroylux)
 -- =====================================================================
 
 DROP DATABASE IF EXISTS infinity_db;
 CREATE DATABASE infinity_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE infinity_db;
 
--- ---------------------------------------------------------------------
--- Tabel utilizatori (clienți + administratori)
--- ---------------------------------------------------------------------
-CREATE TABLE utilizatori (
-    id              INT AUTO_INCREMENT PRIMARY KEY,
-    nume            VARCHAR(80)  NOT NULL,
-    prenume         VARCHAR(80)  NOT NULL,
-    email           VARCHAR(120) NOT NULL UNIQUE,
-    parola_hash     VARCHAR(255) NOT NULL,
-    telefon         VARCHAR(30)  NULL,
-    rol             ENUM('client','admin') NOT NULL DEFAULT 'client',
-    created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+DROP TABLE IF EXISTS `categorii`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `categorii` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `nume` varchar(120) NOT NULL,
+  `slug` varchar(150) NOT NULL,
+  `parinte_id` int(11) DEFAULT NULL,
+  `descriere` text DEFAULT NULL,
+  `imagine` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `slug` (`slug`),
+  KEY `parinte_id` (`parinte_id`),
+  CONSTRAINT `categorii_ibfk_1` FOREIGN KEY (`parinte_id`) REFERENCES `categorii` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- ---------------------------------------------------------------------
--- Tabel categorii (suportă subcategorii prin parinte_id)
--- ---------------------------------------------------------------------
-CREATE TABLE categorii (
-    id          INT AUTO_INCREMENT PRIMARY KEY,
-    nume        VARCHAR(120) NOT NULL,
-    slug        VARCHAR(150) NOT NULL UNIQUE,
-    parinte_id  INT          NULL,
-    descriere   TEXT         NULL,
-    imagine     VARCHAR(255) NULL,
-    FOREIGN KEY (parinte_id) REFERENCES categorii(id) ON DELETE SET NULL
-) ENGINE=InnoDB;
+INSERT INTO `categorii` VALUES (1,'Ecotex Trend','colectia-ecotex-trend',NULL,'Uși eco accesibile, cu finisaj texturat tip lemn — gama de start.',NULL),(2,'CPL Sonoma','colectia-cpl-sonoma',NULL,'Suprafață CPL rezistentă, în tonuri sonoma snow și sonoma golden, cu sticlă mată sau bronz.',NULL),(3,'Soft Touch','colectia-soft-touch',NULL,'Suprafață catifelată anti-amprentă, în nuanțe crem, perla și graphit.',NULL),(4,'Vinil Premium','colectia-vinil-premium',NULL,'Gama superioară din vinil, cu patine, sticlă clasică și finisaje de lux.',NULL),(5,'Vinil Modern · Loft','colectia-vinil-modern-loft',NULL,'Linii minimaliste, sticlă neagră și tonuri loft gri pentru interioare contemporane.',NULL),(6,'PVC & Gleanetz','colectia-pvc-gleanetz',NULL,'Uși PVC practice cu finisaj chiparos și modele Gleanetz cu luciu, pentru spații umede.',NULL);
+DROP TABLE IF EXISTS `comanda_produse`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `comanda_produse` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `comanda_id` int(11) NOT NULL,
+  `produs_id` int(11) NOT NULL,
+  `cantitate` int(11) NOT NULL,
+  `pret_unitar` decimal(10,2) NOT NULL,
+  `nume_produs` varchar(180) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `comanda_id` (`comanda_id`),
+  KEY `produs_id` (`produs_id`),
+  CONSTRAINT `comanda_produse_ibfk_1` FOREIGN KEY (`comanda_id`) REFERENCES `comenzi` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `comanda_produse_ibfk_2` FOREIGN KEY (`produs_id`) REFERENCES `produse` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- ---------------------------------------------------------------------
--- Tabel produse
--- ---------------------------------------------------------------------
-CREATE TABLE produse (
-    id                  INT AUTO_INCREMENT PRIMARY KEY,
-    categorie_id        INT          NOT NULL,
-    nume                VARCHAR(180) NOT NULL,
-    slug                VARCHAR(200) NOT NULL UNIQUE,
-    descriere           TEXT         NULL,
-    pret                DECIMAL(10,2) NOT NULL,
-    stoc                INT          NOT NULL DEFAULT 0,
-    material            VARCHAR(80)  NULL,
-    culoare             VARCHAR(80)  NULL,
-    dimensiuni          VARCHAR(80)  NULL,
-    producator          VARCHAR(120) NULL,
-    imagine_principala  VARCHAR(255) NULL,
-    activ               TINYINT(1)   NOT NULL DEFAULT 1,
-    created_at          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_categorie (categorie_id),
-    INDEX idx_activ (activ),
-    FOREIGN KEY (categorie_id) REFERENCES categorii(id)
-) ENGINE=InnoDB;
+DROP TABLE IF EXISTS `comenzi`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `comenzi` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `utilizator_id` int(11) DEFAULT NULL,
+  `total` decimal(10,2) NOT NULL,
+  `status` enum('noua','confirmata','livrata','anulata') NOT NULL DEFAULT 'noua',
+  `nume_livrare` varchar(120) NOT NULL,
+  `telefon` varchar(30) NOT NULL,
+  `email` varchar(120) NOT NULL,
+  `adresa` varchar(255) NOT NULL,
+  `oras` varchar(80) NOT NULL,
+  `observatii` text DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_status` (`status`),
+  KEY `idx_utilizator` (`utilizator_id`),
+  CONSTRAINT `comenzi_ibfk_1` FOREIGN KEY (`utilizator_id`) REFERENCES `utilizatori` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- ---------------------------------------------------------------------
--- Galerie imagini produs
--- ---------------------------------------------------------------------
-CREATE TABLE produse_imagini (
-    id          INT AUTO_INCREMENT PRIMARY KEY,
-    produs_id   INT          NOT NULL,
-    url         VARCHAR(255) NOT NULL,
-    ordine      INT          NOT NULL DEFAULT 0,
-    FOREIGN KEY (produs_id) REFERENCES produse(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+DROP TABLE IF EXISTS `mesaje_contact`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `mesaje_contact` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `nume` varchar(120) NOT NULL,
+  `email` varchar(120) NOT NULL,
+  `telefon` varchar(30) DEFAULT NULL,
+  `mesaj` text NOT NULL,
+  `citit` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- ---------------------------------------------------------------------
--- Tabel comenzi
--- ---------------------------------------------------------------------
-CREATE TABLE comenzi (
-    id                  INT AUTO_INCREMENT PRIMARY KEY,
-    utilizator_id       INT          NULL,
-    total               DECIMAL(10,2) NOT NULL,
-    status              ENUM('noua','confirmata','livrata','anulata') NOT NULL DEFAULT 'noua',
-    nume_livrare        VARCHAR(120) NOT NULL,
-    telefon             VARCHAR(30)  NOT NULL,
-    email               VARCHAR(120) NOT NULL,
-    adresa              VARCHAR(255) NOT NULL,
-    oras                VARCHAR(80)  NOT NULL,
-    observatii          TEXT         NULL,
-    created_at          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_status (status),
-    INDEX idx_utilizator (utilizator_id),
-    FOREIGN KEY (utilizator_id) REFERENCES utilizatori(id) ON DELETE SET NULL
-) ENGINE=InnoDB;
+INSERT INTO `mesaje_contact` VALUES (1,'Test QA','test@infinity.md','060123456','Acesta este un mesaj de test pentru verificare',0,'2026-05-14 16:25:48'),(2,'Tester Laravel','tester@infinity.md','060111222','Mesaj test via Laravel pentru verificare functionalitate.',0,'2026-05-14 17:22:13'),(3,'<script>alert(\'xss\')</script>','attacker@x.md',NULL,'<script>alert(\'xss\')</script> acest mesaj are payload XSS',0,'2026-05-15 18:47:22');
+DROP TABLE IF EXISTS `password_reset_tokens`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `password_reset_tokens` (
+  `email` varchar(120) NOT NULL,
+  `token` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
-CREATE TABLE comanda_produse (
-    id              INT AUTO_INCREMENT PRIMARY KEY,
-    comanda_id      INT          NOT NULL,
-    produs_id       INT          NOT NULL,
-    cantitate       INT          NOT NULL,
-    pret_unitar     DECIMAL(10,2) NOT NULL,
-    nume_produs     VARCHAR(180) NOT NULL,
-    FOREIGN KEY (comanda_id) REFERENCES comenzi(id) ON DELETE CASCADE,
-    FOREIGN KEY (produs_id)  REFERENCES produse(id)
-) ENGINE=InnoDB;
+DROP TABLE IF EXISTS `produse`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `produse` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `categorie_id` int(11) NOT NULL,
+  `nume` varchar(180) NOT NULL,
+  `slug` varchar(200) NOT NULL,
+  `cod` varchar(50) DEFAULT NULL,
+  `descriere` text DEFAULT NULL,
+  `pret` decimal(10,2) NOT NULL,
+  `stoc` int(11) NOT NULL DEFAULT 0,
+  `material` varchar(80) DEFAULT NULL,
+  `culoare` varchar(80) DEFAULT NULL,
+  `dimensiuni` varchar(80) DEFAULT NULL,
+  `producator` varchar(120) DEFAULT NULL,
+  `imagine_principala` varchar(255) DEFAULT NULL,
+  `activ` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `slug` (`slug`),
+  KEY `idx_categorie` (`categorie_id`),
+  KEY `idx_activ` (`activ`),
+  CONSTRAINT `produse_ibfk_1` FOREIGN KEY (`categorie_id`) REFERENCES `categorii` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=55 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- ---------------------------------------------------------------------
--- Mesaje de la formularul de contact
--- ---------------------------------------------------------------------
-CREATE TABLE mesaje_contact (
-    id          INT AUTO_INCREMENT PRIMARY KEY,
-    nume        VARCHAR(120) NOT NULL,
-    email       VARCHAR(120) NOT NULL,
-    telefon     VARCHAR(30)  NULL,
-    mesaj       TEXT         NOT NULL,
-    citit       TINYINT(1)   NOT NULL DEFAULT 0,
-    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+INSERT INTO `produse` VALUES (1,1,'Ecotex Trend T-1 Bella salcâm','ecotex-trend-t-1-bella-salcm','374086','Model cu trei casete, finisaj salcâm cald. Cod produs: 374086. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1260.00,5,'Eco-Tex texturat','Alb','60×200, 70×200, 80×200','LuxDoors / Stroylux','ecotex-trend-t-1-bella-salcm.jpg',1,'2026-06-09 12:42:50'),(2,1,'Ecotex Trend T-1 Bella stejar alb','ecotex-trend-t-1-bella-stejar-alb','374087','Aceeași linie Bella, în stejar alb luminos. Cod produs: 374087. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1260.00,5,'Eco-Tex texturat','Stejar alb','60×200, 70×200, 80×200','LuxDoors / Stroylux','ecotex-trend-t-1-bella-stejar-alb.jpg',1,'2026-06-09 12:42:50'),(3,1,'Ecotex Trend T-2 Flora salcâm','ecotex-trend-t-2-flora-salcm','375204','Tăietură verticală fină, sticlă mată, salcâm. Cod produs: 375204. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1300.00,5,'Eco-Tex texturat','Alb','60×200, 70×200, 80×200','LuxDoors / Stroylux','ecotex-trend-t-2-flora-salcm.jpg',1,'2026-06-09 12:42:50'),(4,1,'Ecotex Trend T-2 Flora stejar gri','ecotex-trend-t-2-flora-stejar-gri','375207','Variantă gri rece, potrivită interioarelor moderne. Cod produs: 375207. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1300.00,5,'Eco-Tex texturat','Stejar gri','60×200, 70×200, 80×200','LuxDoors / Stroylux','ecotex-trend-t-2-flora-stejar-gri.jpg',1,'2026-06-09 12:42:50'),(5,1,'Ecotex Trend T-3 Bianca salcâm','ecotex-trend-t-3-bianca-salcm','375858','Design cu linii orizontale și sticlă mată. Cod produs: 375858. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1480.00,5,'Eco-Tex texturat','Alb','60×200, 70×200, 80×200','LuxDoors / Stroylux','ecotex-trend-t-3-bianca-salcm.jpg',1,'2026-06-09 12:42:50'),(6,1,'Ecotex Trend T-5 Tina stejar alb','ecotex-trend-t-5-tina-stejar-alb','374113','Compoziție geometrică, finisaj stejar alb. Cod produs: 374113. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1480.00,5,'Eco-Tex texturat','Stejar alb','60×200, 70×200, 80×200','LuxDoors / Stroylux','ecotex-trend-t-5-tina-stejar-alb.jpg',1,'2026-06-09 12:42:50'),(7,1,'Ecotex Trend T-7 Praga salcâm','ecotex-trend-t-7-praga-salcm','377685','Model Praga cu inserții de sticlă, salcâm. Cod produs: 377685. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1320.00,5,'Eco-Tex texturat','Alb','60×200, 70×200, 80×200','LuxDoors / Stroylux','ecotex-trend-t-7-praga-salcm.jpg',1,'2026-06-09 12:42:50'),(8,2,'CPL Boston sticlă bronz, sonoma golden','cpl-boston-sticla-bronz-sonoma-golden','379914','Sticlă bronz pe ton cald sonoma golden. Cod produs: 379914. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1700.00,5,'MDF + CPL','Sonoma golden','60×200, 70×200, 80×200','LuxDoors / Stroylux','cpl-boston-sticla-bronz-sonoma-golden.jpg',1,'2026-06-09 12:42:50'),(9,2,'CPL Boston sticlă mat, sonoma snow','cpl-boston-sticla-mat-sonoma-snow','379904','Sticlă mată pe ton deschis sonoma snow. Cod produs: 379904. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1700.00,5,'MDF + CPL','Sonoma snow','60×200, 70×200, 80×200','LuxDoors / Stroylux','cpl-boston-sticla-mat-sonoma-snow.jpg',1,'2026-06-09 12:42:50'),(10,2,'CPL Havana sticlă bronz, sonoma golden','cpl-havana-sticla-bronz-sonoma-golden','380009','Model Havana cu casete și sticlă bronz. Cod produs: 380009. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1900.00,5,'MDF + CPL','Sonoma golden','60×200, 70×200, 80×200','LuxDoors / Stroylux','cpl-havana-sticla-bronz-sonoma-golden.jpg',1,'2026-06-09 12:42:50'),(11,2,'CPL Havana sticlă mat, sonoma snow','cpl-havana-sticla-mat-sonoma-snow','380002','Havana în finisaj deschis, sticlă mată. Cod produs: 380002. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1900.00,5,'MDF + CPL','Sonoma snow','60×200, 70×200, 80×200','LuxDoors / Stroylux','cpl-havana-sticla-mat-sonoma-snow.jpg',1,'2026-06-09 12:42:50'),(12,2,'CPL Malta sticlă bronz, sonoma golden','cpl-malta-sticla-bronz-sonoma-golden','380020','Linii verticale Malta, sticlă bronz caldă. Cod produs: 380020. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1700.00,5,'MDF + CPL','Sonoma golden','60×200, 70×200, 80×200','LuxDoors / Stroylux','cpl-malta-sticla-bronz-sonoma-golden.jpg',1,'2026-06-09 12:42:50'),(13,2,'CPL Mehico sticlă bronz, sonoma golden','cpl-mehico-sticla-bronz-sonoma-golden','380049','Model Mehico cu inserții de sticlă bronz. Cod produs: 380049. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1800.00,5,'MDF + CPL','Sonoma golden','60×200, 70×200, 80×200','LuxDoors / Stroylux','cpl-mehico-sticla-bronz-sonoma-golden.jpg',1,'2026-06-09 12:42:50'),(14,2,'CPL Mehico sticlă mat, sonoma snow','cpl-mehico-sticla-mat-sonoma-snow','380033','Mehico în ton deschis, cu sticlă mată. Cod produs: 380033. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1800.00,5,'MDF + CPL','Sonoma snow','60×200, 70×200, 80×200','LuxDoors / Stroylux','cpl-mehico-sticla-mat-sonoma-snow.jpg',1,'2026-06-09 12:42:50'),(15,3,'Soft Touch Montana sticlă bronz, Crem','soft-touch-montana-sticla-bronz-crem','419145','Montana crem cu sticlă bronz, atingere fină. Cod produs: 419145. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1770.00,5,'MDF + Soft Touch','Crem','60×200, 70×200, 80×200','LuxDoors / Stroylux','soft-touch-montana-sticla-bronz-crem.jpg',1,'2026-06-09 12:42:50'),(16,3,'Soft Touch Montana sticlă mat, Perla','soft-touch-montana-sticla-mat-perla','419140','Ton perlat delicat, sticlă mată. Cod produs: 419140. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1770.00,5,'MDF + Soft Touch','Perla','60×200, 70×200, 80×200','LuxDoors / Stroylux','soft-touch-montana-sticla-mat-perla.jpg',1,'2026-06-09 12:42:50'),(17,3,'Soft Touch Nevada sticlă bronz, Crem','soft-touch-nevada-sticla-bronz-crem',NULL,'Nevada crem, accent de sticlă bronz. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1425.00,0,'MDF + Soft Touch','Crem','60×200, 70×200, 80×200','LuxDoors / Stroylux','soft-touch-nevada-sticla-bronz-crem.jpg',1,'2026-06-09 12:42:50'),(18,3,'Soft Touch Nevada sticlă mat, Graphit','soft-touch-nevada-sticla-mat-graphit',NULL,'Ton graphit modern, sticlă mată. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1425.00,0,'MDF + Soft Touch','Graphit','60×200, 70×200, 80×200','LuxDoors / Stroylux','soft-touch-nevada-sticla-mat-graphit.jpg',1,'2026-06-09 12:42:50'),(19,3,'Soft Touch Nevada sticlă neagră, Graphit','soft-touch-nevada-sticla-neagra-graphit',NULL,'Graphit cu sticlă neagră, aspect contrastant. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1425.00,0,'MDF + Soft Touch','Graphit','60×200, 70×200, 80×200','LuxDoors / Stroylux','soft-touch-nevada-sticla-neagra-graphit.jpg',1,'2026-06-09 12:42:50'),(20,3,'Soft Touch Texas sticlă mat, Crem','soft-touch-texas-sticla-mat-crem',NULL,'Texas crem, suprafață mată plăcută. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1425.00,0,'MDF + Soft Touch','Crem','60×200, 70×200, 80×200','LuxDoors / Stroylux','soft-touch-texas-sticla-mat-crem.jpg',1,'2026-06-09 12:42:50'),(21,3,'Soft Touch Texas sticlă mat, Perla','soft-touch-texas-sticla-mat-perla',NULL,'Variantă perla, ton cald și discret. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1425.00,0,'MDF + Soft Touch','Perla','60×200, 70×200, 80×200','LuxDoors / Stroylux','soft-touch-texas-sticla-mat-perla.jpg',1,'2026-06-09 12:42:50'),(22,4,'Vinil Leonardo cu sticlă, stejar gold patină șampanie','vinil-leonardo-cu-sticla-stejar-gold-patina-sampanie','375618','Model clasic Leonardo, patină șampanie. Cod produs: 375618. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',3875.00,5,'MDF + vinil premium','Stejar gold','60×200, 70×200, 80×200','LuxDoors / Stroylux','vinil-leonardo-cu-sticla-stejar-gold-patina-sampanie.jpg',1,'2026-06-09 12:42:50'),(23,4,'Vinil Leonardo simplă, stejar grey patină argint','vinil-leonardo-simpla-stejar-grey-patina-argint','376921','Leonardo fără sticlă, patină argintie. Cod produs: 376921. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',3875.00,5,'MDF + vinil premium','Stejar grey','60×200, 70×200, 80×200','LuxDoors / Stroylux','vinil-leonardo-simpla-stejar-grey-patina-argint.jpg',1,'2026-06-09 12:42:50'),(24,4,'Vinil Prado sticlă, vanil','vinil-prado-sticla-vanil','375577','Prado vanil cu sticlă, eleganță sobră. Cod produs: 375577. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',3050.00,5,'MDF + vinil premium','Vanilie','60×200, 70×200, 80×200','LuxDoors / Stroylux','vinil-prado-sticla-vanil.jpg',1,'2026-06-09 12:42:50'),(25,4,'Ermitaj-2 sticlă „Galerie”, alb','ermitaj-2-sticla-galerie-alb','375520','Ușă albă cu sticlă decorativă tip galerie. Cod produs: 375520. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',3050.00,5,'MDF + vinil premium','Alb','60×200, 70×200, 80×200','LuxDoors / Stroylux','ermitaj-2-sticla-galerie-alb.jpg',1,'2026-06-09 12:42:50'),(26,4,'Ermitaj-1 nuc','ermitaj-1-nuc','375174','Model plin Ermitaj-1 în finisaj nuc cald. Cod produs: 375174. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',3050.00,5,'MDF + vinil premium','Nuc','60×200, 70×200, 80×200','LuxDoors / Stroylux','ermitaj-1-nuc.jpg',1,'2026-06-09 12:42:50'),(27,4,'Vinil Rome simplă, vanil','vinil-rome-simpla-vanil','375263','Rome vanil, suprafață plină, linii curate. Cod produs: 375263. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',2340.00,5,'MDF + vinil premium','Vanilie','60×200, 70×200, 80×200','LuxDoors / Stroylux','vinil-rome-simpla-vanil.jpg',1,'2026-06-09 12:42:50'),(28,4,'Vinil Titian-1 sticlă clasică, stejar grey patină argint','vinil-titian-1-sticla-clasica-stejar-grey-patina-argint',NULL,'Titian-1 cu sticlă clasică și patină argint. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',3925.00,0,'MDF + vinil premium','Stejar grey','60×200, 70×200, 80×200','LuxDoors / Stroylux','vinil-titian-1-sticla-clasica-stejar-grey-patina-argint.jpg',1,'2026-06-09 12:42:50'),(29,5,'Vinil Delta simplă, Loft Gri','vinil-delta-simpla-loft-gri','419149','Delta gri loft, suprafață plină modernă. Cod produs: 419149. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1950.00,5,'MDF + vinil','Loft Gri','60×200, 70×200, 80×200','LuxDoors / Stroylux','vinil-delta-simpla-loft-gri.jpg',1,'2026-06-09 12:42:50'),(30,5,'Vinil Drezden oglindă, alb','vinil-drezden-oglinda-alb','380883','Ușă albă cu oglindă integrată. Cod produs: 380883. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',2350.00,5,'MDF + vinil','Alb','60×200, 70×200, 80×200','LuxDoors / Stroylux','vinil-drezden-oglinda-alb.jpg',1,'2026-06-09 12:42:50'),(31,5,'Vinil Dublin sticlă neagră, alb','vinil-dublin-sticla-neagra-alb','380885','Contrast alb cu inserție de sticlă neagră. Cod produs: 380885. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',2050.00,5,'MDF + vinil','Alb','60×200, 70×200, 80×200','LuxDoors / Stroylux','vinil-dublin-sticla-neagra-alb.jpg',1,'2026-06-09 12:42:50'),(32,5,'Vinil Gamma simplă, alb','vinil-gamma-simpla-alb','380121','Gamma alb, design minimalist plin. Cod produs: 380121. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1950.00,5,'MDF + vinil','Alb','60×200, 70×200, 80×200','LuxDoors / Stroylux','vinil-gamma-simpla-alb.jpg',1,'2026-06-09 12:42:50'),(33,5,'Vinil Mono simplă, alb','vinil-mono-simpla-alb','379831','Mono alb, suprafață netedă, linii drepte. Cod produs: 379831. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1950.00,5,'MDF + vinil','Alb','60×200, 70×200, 80×200','LuxDoors / Stroylux','vinil-mono-simpla-alb.jpg',1,'2026-06-09 12:42:50'),(34,5,'Vinil Praga sticlă neagră, Loft Gri','vinil-praga-sticla-neagra-loft-gri','381879','Praga loft gri cu sticlă neagră elegantă. Cod produs: 381879. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',2050.00,5,'MDF + vinil','Loft Gri','60×200, 70×200, 80×200','LuxDoors / Stroylux','vinil-praga-sticla-neagra-loft-gri.jpg',1,'2026-06-09 12:42:50'),(35,5,'Vinil Vena sticlă graffit, Platina','vinil-vena-sticla-graffit-platina','420221','Vena platina cu sticlă graffit fumurie. Cod produs: 420221. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',2050.00,5,'MDF + vinil','Platină','60×200, 70×200, 80×200','LuxDoors / Stroylux','vinil-vena-sticla-graffit-platina.jpg',1,'2026-06-09 12:42:50'),(36,6,'Gleanetz Praga luciu, alb','gleanetz-praga-luciu-alb','377721','Suprafață lucioasă alb, sticlă mată. Cod produs: 377721. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1960.00,5,'MDF + PVC / Glanez','Alb','60×200, 70×200, 80×200','LuxDoors / Stroylux','gleanetz-praga-luciu-alb.jpg',1,'2026-06-09 12:42:50'),(37,6,'Gleanetz Vena luciu, alb','gleanetz-vena-luciu-alb','379252','Vena lucioasă albă, accent de sticlă mată. Cod produs: 379252. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1960.00,5,'MDF + PVC / Glanez','Alb','60×200, 70×200, 80×200','LuxDoors / Stroylux','gleanetz-vena-luciu-alb.jpg',1,'2026-06-09 12:42:50'),(38,6,'PVC Madrid sticlă chiparos mokko, 800','pvc-madrid-sticla-chiparos-mokko-800','378448','PVC Madrid în ton mokko cald, 80 cm. Cod produs: 378448. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1750.00,5,'MDF + PVC / Glanez','Chiparos Mokko','60×200, 70×200, 80×200','LuxDoors / Stroylux','pvc-madrid-sticla-chiparos-mokko-800.jpg',1,'2026-06-09 12:42:50'),(39,6,'PVC Riga sticlă mat chiparos negru, 800','pvc-riga-sticla-mat-chiparos-negru-800','375880','Riga chiparos negru, sticlă mată, 80 cm. Cod produs: 375880. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1650.00,5,'MDF + PVC / Glanez','Chiparos negru','60×200, 70×200, 80×200','LuxDoors / Stroylux','pvc-riga-sticla-mat-chiparos-negru-800.jpg',1,'2026-06-09 12:42:50'),(40,6,'PVC Vena sticlă mat chiparos alb, 800','pvc-vena-sticla-mat-chiparos-alb-800',NULL,'Vena chiparos alb, sticlă mată, 80 cm. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1370.00,0,'MDF + PVC / Glanez','Chiparos alb','60×200, 70×200, 80×200','LuxDoors / Stroylux','pvc-vena-sticla-mat-chiparos-alb-800.jpg',1,'2026-06-09 12:42:50'),(41,6,'Vinil Madrid sticlă mat, alb','vinil-madrid-sticla-mat-alb',NULL,'Madrid alb cu sticlă mată, aspect curat. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1875.00,0,'MDF + PVC / Glanez','Alb','60×200, 70×200, 80×200','LuxDoors / Stroylux','vinil-madrid-sticla-mat-alb.jpg',1,'2026-06-09 12:42:50'),(42,6,'Vinil Praga sticlă mat, alb','vinil-praga-sticla-mat-alb','381495','Praga alb clasic, sticlă mată. Cod produs: 381495. Bloc complet cu cutie telescop 100×32mm + pervaz plat 70×10mm pe o parte.',1950.00,5,'MDF + PVC / Glanez','Alb','60×200, 70×200, 80×200','LuxDoors / Stroylux','vinil-praga-sticla-mat-alb.jpg',1,'2026-06-09 12:42:50');
+DROP TABLE IF EXISTS `produse_imagini`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `produse_imagini` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `produs_id` int(11) NOT NULL,
+  `url` varchar(255) NOT NULL,
+  `ordine` int(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `produs_id` (`produs_id`),
+  CONSTRAINT `produse_imagini_ibfk_1` FOREIGN KEY (`produs_id`) REFERENCES `produse` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- =====================================================================
--- DATE INIȚIALE (SEED)
--- =====================================================================
+DROP TABLE IF EXISTS `utilizatori`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `utilizatori` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `nume` varchar(80) NOT NULL,
+  `prenume` varchar(80) NOT NULL,
+  `email` varchar(120) NOT NULL,
+  `parola_hash` varchar(255) NOT NULL,
+  `telefon` varchar(30) DEFAULT NULL,
+  `rol` enum('client','admin') NOT NULL DEFAULT 'client',
+  `remember_token` varchar(100) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- Cont administrator implicit
--- Email: admin@infinity.md
--- Parola: admin123 (hash bcrypt)
-INSERT INTO utilizatori (nume, prenume, email, parola_hash, telefon, rol) VALUES
-('Admin', 'Infinity', 'admin@infinity.md',
- '$2y$10$wadwD039dAjL67YWP6Pbeum9jHzErzLPn3GFAtPs88hKcPncqKlZm',
- '+37360000000', 'admin');
+INSERT INTO `utilizatori` VALUES (1,'Admin','Infinity','admin@infinity.md','$2y$12$yBABdu6./QLkwH8zBbjr6OguJoID84LRQg1zW.umm.K8HlLkEuq1u','+37369880418','admin',NULL,'2026-06-09 12:42:50');
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
--- Categorii
-INSERT INTO categorii (nume, slug, descriere) VALUES
-('Uși interior clasice',  'usi-interior-clasice',  'Uși de interior cu design clasic, vopsite sau cu vinil — colecțiile Paint, Versal, Leonardo, Ermitaj.'),
-('Uși interior moderne',  'usi-interior-moderne',  'Uși cu linii contemporane — colecțiile Megapolis, UNIC, Porto, Sevilia, Madrid, Soft Touch.'),
-('Uși interior premium',  'usi-interior-premium',  'Uși premium din colecțiile CPL, lucioase și uși invizibile pentru spații deosebite.'),
-('Uși de intrare',        'usi-de-intrare',        'Uși metalice de intrare, izolate fonic și termic, în comlectările Favorite și Premium.'),
-('Accesorii',             'accesorii',             'Mânere, broaște, cilindri și balamale de la KEDR și Morelli.');
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Produse - colecția CLASICE (vopsite + vinil clasic)
-INSERT INTO produse (categorie_id, nume, slug, descriere, pret, stoc, material, culoare, dimensiuni, producator, imagine_principala) VALUES
-(1, 'Ușă Paint 2 Plină Albă',                'usa-paint-2-plina-alba',           'Ușă de interior vopsită alb mat, model clasic Paint 2, suprafață MDF 4mm. Bloc complet cu cutie telescop 100×32mm și pervaz plat 70×10mm pe o parte.',                3200.00, 12, 'MDF 4mm vopsit',     'Alb mat',         '60×200, 70×200, 80×200',     'BESTDOORS Paint', 'usa-paint-2-plina-alba.jpg'),
-(1, 'Ușă Paint 2 cu Sticlă',                  'usa-paint-2-cu-sticla',            'Ușa Paint 2 în varianta cu sticlă mată decorativă. MDF 4mm, vopsită alb mat. Adaugă luminozitate camerelor fără pierderea intimității.',                              3500.00,  8, 'MDF 4mm vopsit',     'Alb mat',         '70×200, 80×200',             'BESTDOORS Paint', 'usa-paint-2-cu-sticla.jpg'),
-(1, 'Ușă Paint 11 Patina Aurie',              'usa-paint-11-patina-aurie',        'Model premium din colecția Paint cu finisaj patină aurie. MDF 6mm cu detalii sculptate. Aspect elegant, recomandată pentru living și dormitor matrimonial.',         4350.00,  4, 'MDF 6mm vopsit',     'Alb cu patină aurie', '70×200, 80×200',         'BESTDOORS Paint', 'usa-paint-11-patina-aurie.jpg'),
-(1, 'Ușă Versal-1 Plină',                     'usa-versal-1-plina',               'Ușă din colecția Renaissance, model Versal-1 cu finisaj vinil alb. Design clasic cu panouri sculptate. Disponibilă și pentru deschideri 400mm.',                    5000.00,  3, 'MDF + vinil',        'Alb / Vanilie',   '60×200, 70×200, 80×200',     'BESTDOORS Renaissance', 'usa-versal-1-plina.jpg'),
-(1, 'Ușă Leonardo Plină',                     'usa-leonardo-plina',               'Model Leonardo din colecția Renaissance, finisaj vinil ”Frasin Gold” sau ”Frasin Grey”. Stil clasic-italian, recomandat pentru ansambluri interioare distinse.',     5000.00,  2, 'MDF + vinil',        'Frasin Gold',     '70×200, 80×200',             'BESTDOORS Renaissance', 'usa-leonardo-plina.jpg'),
-(1, 'Ușă Ermitaj-1 cu Sticlă Romb',           'usa-ermitaj-1-cu-sticla-romb',     'Colecția Galerie, model Ermitaj-1, finisaj vinil alb. Sticlă decorativă în model ”Romb” sau ”Galerie” la alegere. Disponibilă și pe lățime 400mm.',                3900.00,  6, 'MDF + vinil',        'Alb / Vanilie',   '60×200, 70×200, 80×200',     'BESTDOORS Galerie', 'usa-ermitaj-1-cu-sticla-romb.jpg');
-
--- Produse - colecția MODERNE
-INSERT INTO produse (categorie_id, nume, slug, descriere, pret, stoc, material, culoare, dimensiuni, producator, imagine_principala) VALUES
-(2, 'Ușă Megapolis VIENA Sticlă Mată',        'usa-megapolis-viena-sticla-mata',  'Ușă modernă cu inserții orizontale de sticlă mată. Acoperire ECO-shpon Chiparos, finisaje variate (Snow, Alb, Nordic, Cenușă, Mokko, Natural, Negru, Gri).',        2400.00, 18, 'MDF + ECO-shpon',    'Chiparos Snow',   '60×200, 70×200, 80×200',     'BESTDOORS Megapolis', 'usa-megapolis-viena-sticla-mata.jpg'),
-(2, 'Ușă Megapolis PRAHA Sticlă Neagră',      'usa-megapolis-praha-sticla-neagra','Model PRAHA cu sticlă neagră (sau grafit pentru tonurile întunecate). Linii verticale moderne, finisaj rezistent la zgârieturi.',                                  2500.00, 14, 'MDF + ECO-shpon',    'Chiparos Negru',  '70×200, 80×200',             'BESTDOORS Megapolis', 'usa-megapolis-praha-sticla-neagra.jpg'),
-(2, 'Ușă UNIC-1 cu Cant Decorativ',           'usa-unic-1-cu-cant-decorativ',     'Design ultra-minimalist din colecția UNIC, vinil alb cu cant decorativ alb sau negru la alegere. Recomandată pentru interioare nordice.',                          2800.00, 10, 'MDF + vinil',        'Alb cu cant',     '70×200, 80×200',             'BESTDOORS UNIC', 'usa-unic-1-cu-cant-decorativ.jpg'),
-(2, 'Ușă PORTO cu Sticlă Mată',                'usa-porto-cu-sticla-mata',         'Model PORTO din colecția Vinil. Sticlă mată subțire pe o coloană verticală. Aspect modern, neutru.',                                                                2850.00,  9, 'MDF + vinil',        'Alb / Vanilie',   '70×200, 80×200',             'BESTDOORS Vinil', 'usa-porto-cu-sticla-mata.jpg'),
-(2, 'Ușă SEVILIA cu Sticlă Neagră',           'usa-sevilia-cu-sticla-neagra',     'Inserții orizontale de sticlă neagră pe vinil alb. SUPER ACȚIE - preț redus.',                                                                                     2900.00,  7, 'MDF + vinil',        'Alb',             '70×200, 80×200',             'BESTDOORS Vinil', 'usa-sevilia-cu-sticla-neagra.jpg'),
-(2, 'Ușă MADRID cu Sticlă Mată',              'usa-madrid-cu-sticla-mata',        'Stil contemporan cu mai multe inserții orizontale de sticlă mată. Vinil în 4 culori: Alb, Vanilie, LOFT Gri, Platina.',                                            2850.00, 11, 'MDF + vinil',        'Vinil LOFT Gri',  '70×200, 80×200',             'BESTDOORS Vinil', 'usa-madrid-cu-sticla-mata.jpg'),
-(2, 'Ușă NEVADA Soft Touch Sticlă Mată',      'usa-nevada-soft-touch-sticla-mata','Acoperire Soft Touch în culorile Pearl sau Cream. Suprafața catifelată, plăcută la atingere și anti-amprentă.',                                                    2520.00,  6, 'MDF + Soft Touch',   'Soft Touch Pearl','70×200, 80×200',             'BESTDOORS Soft Touch', 'usa-nevada-soft-touch-sticla-mata.jpg'),
-(2, 'Ușă MONTANA Soft Touch Sticlă Bronz',    'usa-montana-soft-touch-sticla-bronz','Model MONTANA cu inserții de sticlă bronz pe acoperire Soft Touch Cream. Eleganță discretă pentru dormitoare.',                                                  2520.00,  5, 'MDF + Soft Touch',   'Soft Touch Cream','70×200, 80×200',             'BESTDOORS Soft Touch', 'usa-montana-soft-touch-sticla-bronz.jpg');
-
--- Produse - colecția PREMIUM
-INSERT INTO produse (categorie_id, nume, slug, descriere, pret, stoc, material, culoare, dimensiuni, producator, imagine_principala) VALUES
-(3, 'Ușă BOSTON CPL Sticlă Mată',             'usa-boston-cpl-sticla-mata',       'Acoperire CPL extrem de rezistentă la zgârieturi și UV. Finisaj Sonoma Golden / Sonoma Snow / Sonoma Negru. Disponibilă și pe lățime 400mm.',                       2525.00,  8, 'MDF + CPL',          'Sonoma Snow',     '60×200, 70×200, 80×200',     'BESTDOORS ALIANS', 'usa-boston-cpl-sticla-mata.jpg'),
-(3, 'Ușă MEXIKO CPL Sticlă Bronz',            'usa-mexiko-cpl-sticla-bronz',      'CPL premium cu sticlă bronz. Combinație rafinată Sonoma Golden + bronz. Disponibilă și pe lățime 400mm.',                                                          2625.00,  4, 'MDF + CPL',          'Sonoma Golden',   '70×200, 80×200',             'BESTDOORS ALIANS', 'usa-mexiko-cpl-sticla-bronz.jpg'),
-(3, 'Ușă GAVANA CPL Sticlă Mată',             'usa-gavana-cpl-sticla-mata',       'Top range CPL - ușă cu inserții multiple de sticlă mată. Aspect business / hotel premium.',                                                                       2725.00,  3, 'MDF + CPL',          'Sonoma Snow',     '80×200',                     'BESTDOORS ALIANS', 'usa-gavana-cpl-sticla-mata.jpg'),
-(3, 'Ușă VENA Lucioasă cu Sticlă Mată',       'usa-vena-lucioasa-sticla-mata',    'Acoperire glanez (lucioasă) - reflectă lumina și mărește spațiul vizual. Disponibilă în Glanez Alb sau Glanez Mokko. Pentru lățime 400mm.',                       2300.00,  5, 'MDF lucios',         'Glanez Alb',      '60×200, 70×200, 80×200',     'BESTDOORS Megapolis', 'usa-vena-lucioasa-sticla-mata.jpg'),
-(3, 'Ușă INVISIBLE Cant Aluminiu Crom',       'usa-invisible-cant-aluminiu-crom', 'Ușă invizibilă (skrytogo montaja) cu canturi aluminiu cromat. Grosime 45mm, deschidere universală OUTSIDE/INSIDE. Bloc cu cutie aluminiu, lacăt magnetic și balamale ascunse incluse. Grund pentru vopsire.', 6600.00,  2, 'Aluminiu + MDF',     'Sub vopsire',     '80×200, 90×210',             'DANAPRIS Invisible', 'usa-invisible-cant-aluminiu-crom.jpg');
-
--- Produse - colecția UȘI DE INTRARE (metalice)
-INSERT INTO produse (categorie_id, nume, slug, descriere, pret, stoc, material, culoare, dimensiuni, producator, imagine_principala) VALUES
-(4, 'Ușă intrare MIAMI Stejar Grifel Favorite',   'usa-intrare-miami-favorite',       'Ușă de intrare 70mm Favorite, model MIAMI culori Stejar Grifel + Alb pe interior. 2 contururi etanșare, 2 balamale 20×100mm, broască DAF 252 (Turcia) cu rigle 16mm + KEDR 10/S-60.3R14 sufală. 6 nervuri rigidizare, izolație vată minerală.',                                  6600.00,  6, 'Metal 1.2mm + MDF 10mm', 'Stejar Grifel / Alb', '860×2050 R/L, 960×2050 R/L', 'BESTDOORS Favorite', 'usa-intrare-miami-favorite.jpg'),
-(4, 'Ușă intrare MALDIVES Antracit Favorite',     'usa-intrare-maldives-favorite',    'Model MALDIVES, comlectare Favorite 70mm. Antracit pe exterior, alb pe interior. Cadru îndoit 90mm, fără izolație cadru. Broasca telescop bilaterală.',                                                                                                                       6600.00,  5, 'Metal 1.2mm + MDF 10mm', 'Antracit / Alb', '860×2050 R/L, 960×2050 R/L', 'BESTDOORS Favorite', 'usa-intrare-maldives-favorite.jpg'),
-(4, 'Ușă intrare CORFU Graffit Premium',          'usa-intrare-corfu-premium',        'Premium 95mm - 3 contururi etanșare, 3 balamale 20×100mm, metal 1.4mm. Broască DAF 252 cilindrică + DAF 257 sufală (rigle 16mm). 9 nervuri rigidizare, izolație dublă vată minerală. Cadru îndoit 125mm zidit + izolat. Prag inox.',                                          9000.00,  4, 'Metal 1.4mm + MDF 16mm', 'Graffit / Alb',  '860×2050 R/L, 960×2050 R/L', 'BESTDOORS Premium', 'usa-intrare-corfu-premium.jpg'),
-(4, 'Ușă intrare DUBAI Ciment Morengo Premium',   'usa-intrare-dubai-premium',        'Model DUBAI Premium 90mm. Ciment Morengo + alb interior. Apex 2800 inferioară + Avers96/S6 superioară. Cadru îndoit 100mm zidit + izolat. Regulator închidere + protecție cadru.',                                                                                          9000.00,  3, 'Metal 1.5mm + MDF 16mm', 'Ciment Morengo / Alb', '860×2050 R/L, 960×2050 R/L', 'BESTDOORS Premium', 'usa-intrare-dubai-premium.jpg'),
-(4, 'Ușă intrare IBIZA Antracit Premium',         'usa-intrare-ibiza-premium',        'Model IBIZA - design contemporan cu inserții decorative. Premium 90mm cu broască Kale 252 cilindrică + Kale 257 sufală. 5 nervuri, 3 antitere, ochi de noapte.',                                                                                                       9000.00,  2, 'Metal 1.5mm + MDF 16mm', 'Antracit / Alb', '860×2050 R/L, 960×2050 R/L', 'BESTDOORS Premium', 'usa-intrare-ibiza-premium.jpg'),
-(4, 'Ușă intrare ANTALYA Beton Ashy Favorite+',   'usa-intrare-antalya-favorite-plus','Model ANTALYA în comlectare Favorite cu suprapreț pentru finisajul Beton Ashy. Cadru 80mm, izolație vată minerală.',                                                                                                                                                7100.00,  3, 'Metal 1.2mm + MDF 8mm',  'Beton Ashy / Alb','860×2050 R/L, 960×2050 R/L', 'BESTDOORS Favorite', 'usa-intrare-antalya-favorite-plus.jpg');
-
--- Produse - ACCESORII
-INSERT INTO produse (categorie_id, nume, slug, descriere, pret, stoc, material, culoare, dimensiuni, producator, imagine_principala) VALUES
-(5, 'Mâner KEDR 081 SUPER Black',             'maner-kedr-081-super-black',       'Mâner pe rozetă pătrată, finisaj negru mat. Colecția BLACK SUPER de la KEDR.',                                                                                       200.00, 30, 'Aliaj zinc',         'Negru mat',       '-',                          'KEDR',                   NULL),
-(5, 'Mâner KEDR 045 SN/CP Standard',          'maner-kedr-045-standard',          'Mâner clasic cu rozetă rotundă, finisaj satin/crom. Colecția STANDART de la KEDR.',                                                                                  200.00, 50, 'Aliaj zinc',         'Satin / Crom',    '-',                          'KEDR',                   NULL),
-(5, 'Mâner Morelli 028 Black Premium',        'maner-morelli-028-black-premium',  'Mâner premium Morelli, design italian, finisaj negru mat pe rozetă pătrată. Mecanism silențios.',                                                                    330.00, 18, 'Aliaj zinc',         'Negru mat',       '-',                          'Morelli',                NULL),
-(5, 'Broască magnetică KEDR MAGNET 410',      'broasca-magnetica-kedr-magnet-410','Broască magnetică silențioasă pentru uși de interior. Disponibilă în CP, AB, BL, W. Recomandată pentru toate ușile MEGAPOLIS și UNIC.',                            190.00, 40, 'Oțel + magnet',      'CP (crom)',       '-',                          'KEDR',                   NULL),
-(5, 'Cilindru M70ZN 35×35',                   'cilindru-m70zn-35x35',             'Cilindru standard 70mm (35×35), finisaj crom. Compatibil cu broaștele DAF/Kale și MAGNET 410. 5 chei incluse.',                                                       120.00, 60, 'Alamă nichelată',    'Crom',            '70mm (35×35)',               'KEDR',                   NULL),
-(5, 'Set 5 balamale neîncastrate 100×75',     'set-balamale-neincastrate-100x75', 'Set 5 bucăți balamale neîncastrate (butterfly) 100×75×2.5mm. Disponibile în CP, AB, BL, W, BN. Recomandate pentru montaj rapid fără freză.',                       175.00, 25, 'Oțel',               'CP (crom)',       '100×75×2.5mm',               'KEDR',                   NULL);

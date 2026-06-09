@@ -7,15 +7,15 @@
     <div class="container">
         <div class="row align-items-center">
             <div class="col-lg-7">
-                <span class="hero-eyebrow"><i class="bi bi-stars"></i> {{ config('site.tagline') }}</span>
-                <h1>Uși de interior care fac <span class="accent">diferența</span> în casa ta</h1>
+                <span class="hero-eyebrow"><i class="bi bi-stars"></i> Idei la infinit</span>
+                <h1>Uși care fac <em>diferența</em> în casa ta</h1>
                 <p class="lead">Catalog complet de uși clasice, moderne și premium. Showroom în Cahul, livrare și montaj profesional în sudul Moldovei.</p>
                 <div class="d-flex flex-wrap gap-3">
                     <a href="{{ route('catalog') }}" class="btn btn-warning btn-lg">
-                        Vezi catalogul <i class="bi bi-arrow-right ms-2"></i>
+                        Vezi catalogul <i class="bi bi-arrow-right ms-1"></i>
                     </a>
-                    <a href="{{ route('contact.show') }}" class="btn btn-lg" style="background:rgba(255,255,255,.1);color:white;border:1px solid rgba(255,255,255,.2);">
-                        <i class="bi bi-headset me-2"></i> Consultanță gratuită
+                    <a href="{{ route('contact.show') }}" class="btn btn-lg" style="background:transparent;color:white;border:1px solid rgba(246,240,228,.14);">
+                        <i class="bi bi-headset me-1"></i> Consultanță gratuită
                     </a>
                 </div>
                 <div class="hero-stats">
@@ -39,9 +39,10 @@
 
 <!-- CATEGORII -->
 <section class="container">
-    <h2 class="section-title">Colecțiile noastre</h2>
+    <span class="eyebrow" style="display:block;text-align:center;margin-bottom:.85rem;">Colecțiile noastre</span>
+    <h2 class="section-title">Găsește stilul <em>potrivit</em></h2>
     <div class="section-divider"></div>
-    <p class="section-subtitle">De la modele clasice atemporale la designuri contemporane — explorează gama completă</p>
+    <p class="section-subtitle">De la modele clasice atemporale la designuri contemporane — explorează gama completă.</p>
 
     <div class="row g-3">
         @foreach ($categorii as $cat)
@@ -72,9 +73,10 @@
 
 <!-- PRODUSE POPULARE -->
 <section class="container">
-    <h2 class="section-title">Produse populare</h2>
+    <span class="eyebrow" style="display:block;text-align:center;margin-bottom:.85rem;">Cele mai dorite</span>
+    <h2 class="section-title">Produse <em>populare</em></h2>
     <div class="section-divider"></div>
-    <p class="section-subtitle">Cele mai apreciate uși din colecția noastră, alese de clienții noștri</p>
+    <p class="section-subtitle">Cele mai apreciate uși din colecția noastră, alese de clienții noștri.</p>
 
     <div class="row g-3">
         @foreach ($populare as $p)
@@ -82,6 +84,8 @@
                 <div class="product-card">
                     @if ($p->inStoc())
                         <span class="badge-stock">În stoc</span>
+                    @elseif ($p->cod === null)
+                        <span class="badge-stock" style="background:rgba(255,193,7,.95);color:#5d4400;">La cerere</span>
                     @else
                         <span class="badge-stock out">Stoc epuizat</span>
                     @endif
@@ -119,33 +123,34 @@
 <!-- DE CE INFINITY -->
 <section class="bg-soft" style="margin-left:-12px;margin-right:-12px;">
     <div class="container">
-        <h2 class="section-title">De ce <span class="brand-accent">Infinity</span></h2>
+        <span class="eyebrow" style="display:block;text-align:center;margin-bottom:.85rem;">De ce noi</span>
+        <h2 class="section-title">De ce <em>Infinity</em></h2>
         <div class="section-divider"></div>
-        <p class="section-subtitle">Nu vindem doar uși — oferim experiențe complete pentru locuința ta</p>
+        <p class="section-subtitle">Nu vindem doar uși — oferim experiențe complete pentru locuința ta.</p>
 
         <div class="row g-4 mt-4">
             <div class="col-md-6 col-lg-3">
                 <div class="feature-card">
                     <div class="feature-icon"><i class="bi bi-truck"></i></div>
-                    <h5>Livrare rapidă</h5><p>Livrare în Cahul în 24h, în sudul Moldovei în 48-72h.</p>
+                    <h5>Livrare rapidă</h5><p>În Cahul în 24h, în sudul Moldovei în 48–72h.</p>
                 </div>
             </div>
             <div class="col-md-6 col-lg-3">
                 <div class="feature-card">
                     <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
-                    <h5>Garanție 5 ani</h5><p>Toate produsele vin cu garanție extinsă și certificate de calitate.</p>
+                    <h5>Garanție 5 ani</h5><p>Toate produsele cu garanție extinsă și certificate.</p>
                 </div>
             </div>
             <div class="col-md-6 col-lg-3">
                 <div class="feature-card">
                     <div class="feature-icon"><i class="bi bi-tools"></i></div>
-                    <h5>Montaj la cheie</h5><p>Echipă specializată pentru montaj profesional și ajustări.</p>
+                    <h5>Montaj la cheie</h5><p>Echipă specializată pentru montaj profesional.</p>
                 </div>
             </div>
             <div class="col-md-6 col-lg-3">
                 <div class="feature-card">
                     <div class="feature-icon"><i class="bi bi-headset"></i></div>
-                    <h5>Consultanță expertă</h5><p>Specialiști care te ajută să alegi modelul potrivit pentru spațiul tău.</p>
+                    <h5>Consultanță expertă</h5><p>Te ajutăm să alegi modelul potrivit spațiului tău.</p>
                 </div>
             </div>
         </div>
@@ -161,7 +166,7 @@
                 <p class="mb-md-0 opacity-90">Vezi produsele în mărime naturală, atinge materialele și primește consultanță gratuită de la specialiștii noștri.</p>
             </div>
             <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                <a href="{{ route('contact.show') }}" class="btn btn-light btn-lg">
+                <a href="{{ route('contact.show') }}" class="btn btn-secondary btn-lg">
                     <i class="bi bi-geo-alt me-1"></i> Vezi adresa
                 </a>
             </div>

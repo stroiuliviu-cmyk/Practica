@@ -30,10 +30,15 @@
     <div class="col-md-6">
         <span class="product-cat-badge">{{ $produs->categorie?->nume }}</span>
         <h1>{{ $produs->nume }}</h1>
+        @if ($produs->cod)
+            <p class="text-muted-soft small mb-2">Cod produs: <code>{{ $produs->cod }}</code></p>
+        @endif
         <div class="price-big">{{ $produs->pretFormatat() }}</div>
 
         @if ($produs->inStoc())
             <span class="stock-status"><i class="bi bi-check-circle-fill"></i> În stoc · {{ $produs->stoc }} buc. disponibile</span>
+        @elseif ($produs->cod === null)
+            <span class="stock-status" style="background:#fff8e1;color:#8d6e00;"><i class="bi bi-info-circle-fill"></i> Disponibilă la cerere · contactează-ne pentru preț și termen</span>
         @else
             <span class="stock-status out"><i class="bi bi-x-circle-fill"></i> Stoc epuizat</span>
         @endif

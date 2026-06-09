@@ -11,13 +11,53 @@ $user = auth()->user();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $titlu ?? config('site.nume') }} | {{ config('site.nume') }}</title>
-    <meta name="description" content="{{ config('site.tagline') }} - magazin online de uși de interior">
+    <title>{{ $titlu ?? config('site.nume') }} | {{ config('site.nume') }} Doors</title>
+    <meta name="description" content="{{ $meta_description ?? config('site.tagline') . ' — magazin online de uși de interior și uși de intrare în Cahul, Republica Moldova.' }}">
+    <meta name="theme-color" content="#181410">
+    <meta name="author" content="Infinity Doors Cahul">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('assets/img/logo.svg') }}">
+
+    {{-- Open Graph --}}
+    <meta property="og:type" content="{{ $og_type ?? 'website' }}">
+    <meta property="og:locale" content="ro_RO">
+    <meta property="og:site_name" content="Infinity Doors">
+    <meta property="og:title" content="{{ ($titlu ?? config('site.nume')) . ' | Infinity Doors' }}">
+    <meta property="og:description" content="{{ $meta_description ?? config('site.tagline') . ' — magazin online de uși de interior și uși de intrare în Cahul.' }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ $og_image ?? asset('assets/img/logo.svg') }}">
+
+    {{-- Twitter card --}}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ ($titlu ?? config('site.nume')) . ' | Infinity Doors' }}">
+    <meta name="twitter:description" content="{{ $meta_description ?? config('site.tagline') }}">
+
+    {{-- Schema.org LocalBusiness --}}
+    <script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'Store',
+        'name' => 'Infinity Doors',
+        'image' => asset('assets/img/logo.svg'),
+        'description' => config('site.tagline'),
+        'telephone' => config('site.phone'),
+        'email' => config('site.email'),
+        'address' => [
+            '@type' => 'PostalAddress',
+            'streetAddress' => 'str. 31 August 8',
+            'addressLocality' => 'Cahul',
+            'addressCountry' => 'MD',
+        ],
+        'openingHours' => ['Mo-Fr 09:00-18:00', 'Sa 10:00-16:00'],
+        'priceRange' => '1260 - 5000 MDL',
+        'sameAs' => [config('site.facebook')],
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
+    </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Jost:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
     <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
 </head>
 <body>
@@ -142,6 +182,11 @@ $user = auth()->user();
                 <ul>
                     <li><a href="{{ route('despre') }}">Despre noi</a></li>
                     <li><a href="{{ route('contact.show') }}">Contact</a></li>
+                    <li><a href="{{ route('legal.faq') }}">Întrebări frecvente</a></li>
+                    <li><a href="{{ route('legal.livrare') }}">Livrare și montaj</a></li>
+                    <li><a href="{{ route('legal.retur') }}">Politica de retur</a></li>
+                    <li><a href="{{ route('legal.termeni') }}">Termeni și condiții</a></li>
+                    <li><a href="{{ route('legal.confidentialitate') }}">Confidențialitate (GDPR)</a></li>
                     @auth
                         <li><a href="{{ route('cont') }}">Contul meu</a></li>
                     @else

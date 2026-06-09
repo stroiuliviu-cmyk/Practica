@@ -6,6 +6,8 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ContController;
+use App\Http\Controllers\LegalController;
+use App\Http\Controllers\SeoController;
 use Illuminate\Support\Facades\Route;
 
 // === Pagini publice ===
@@ -27,14 +29,28 @@ Route::get ('/checkout',         [CheckoutController::class, 'show']   )->name('
 Route::post('/checkout',         [CheckoutController::class, 'place']  )->name('checkout.place');
 Route::get ('/checkout/succes',  [CheckoutController::class, 'success'])->name('checkout.success');
 
-// === Contact ===
+// === Contact (3 mesaje/min protecție anti-spam) ===
 Route::get ('/contact', [ContactController::class, 'show'])->name('contact.show');
-Route::post('/contact', [ContactController::class, 'send'])->name('contact.send');
+Route::post('/contact', [ContactController::class, 'send'])
+    ->middleware('throttle:3,1')->name('contact.send');
 
 // === Cont client (autentificat) ===
 Route::middleware('auth')->group(function () {
-    Route::get('/cont', [ContController::class, 'index'])->name('cont');
+    Route::get ('/cont',            [ContController::class, 'index'])->name('cont');
+    Route::patch('/cont/profil',    [ContController::class, 'updateProfile' ])->name('cont.profile');
+    Route::patch('/cont/parola',    [ContController::class, 'updatePassword'])->name('cont.password');
 });
+
+// === Pagini legale ===
+Route::get('/termeni',           [LegalController::class, 'termeni'])         ->name('legal.termeni');
+Route::get('/confidentialitate', [LegalController::class, 'confidentialitate'])->name('legal.confidentialitate');
+Route::get('/retur',             [LegalController::class, 'retur'])           ->name('legal.retur');
+Route::get('/livrare',           [LegalController::class, 'livrare'])         ->name('legal.livrare');
+Route::get('/faq',               [LegalController::class, 'faq'])             ->name('legal.faq');
+
+// === SEO ===
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt',  [SeoController::class, 'robots'])->name('robots');
 
 // === Rute auth Breeze (login/register/forgot/etc.) ===
 require __DIR__.'/auth.php';

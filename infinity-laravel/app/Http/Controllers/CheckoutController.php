@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ComandaPlasata;
 use App\Models\Comanda;
 use App\Models\ComandaProdus;
+use App\Models\Produs;
 use App\Services\CartService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class CheckoutController extends Controller
 {
@@ -41,9 +44,24 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('warning', 'Coșul este gol.');
         }
 
-        $comandaId = DB::transaction(function () use ($data, $produseCos) {
+        $comanda = DB::transaction(function () use ($data, $produseCos) {
+            // Lock pesimist pe produsele cumpărate ca să nu vină altcineva între timp
+            $produseIds = $produseCos->pluck('id')->all();
+            $stocCurent = Produs::whereIn('id', $produseIds)
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            // Verific stocul în interiorul tranzacției — dacă cineva a cumpărat între timp, anulăm
+            foreach ($produseCos as $p) {
+                $stoc = $stocCurent[$p->id]->stoc ?? 0;
+                if ($stoc < $p->cantitate) {
+                    throw new \RuntimeException("Stoc insuficient pentru „{$p->nume}”. Disponibile: $stoc, cerute: {$p->cantitate}.");
+                }
+            }
+
             $comanda = Comanda::create([
-                'utilizator_id' => null,
+                'utilizator_id' => auth()->id(),
                 'total'         => $this->cart->total(),
                 'status'        => 'noua',
                 ...$data,
@@ -56,13 +74,22 @@ class CheckoutController extends Controller
                     'pret_unitar' => $p->pret,
                     'nume_produs' => $p->nume,
                 ]);
+                // Decrement atomic stocul
+                Produs::where('id', $p->id)->decrement('stoc', $p->cantitate);
             }
-            return $comanda->id;
+            return $comanda;
         });
 
         $this->cart->clear();
 
-        return redirect()->route('checkout.success')->with('comanda_id', $comandaId);
+        // Email confirmare (rulează silențios prin try/catch ca să nu blocheze redirect)
+        try {
+            Mail::to($comanda->email)->send(new ComandaPlasata($comanda));
+        } catch (\Throwable $e) {
+            \Log::warning('Email confirmare comandă eșuat: ' . $e->getMessage());
+        }
+
+        return redirect()->route('checkout.success')->with('comanda_id', $comanda->id);
     }
 
     public function success(Request $request)

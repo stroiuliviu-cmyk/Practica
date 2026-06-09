@@ -18,6 +18,14 @@ class CatalogController extends Controller
         if ($categorieActiva) {
             $q->where('categorie_id', $categorieActiva->id);
         }
+        if ($search = trim($request->input('q', ''))) {
+            $q->where(function ($w) use ($search) {
+                $w->where('nume', 'LIKE', "%{$search}%")
+                  ->orWhere('descriere', 'LIKE', "%{$search}%")
+                  ->orWhere('cod', 'LIKE', "%{$search}%")
+                  ->orWhere('producator', 'LIKE', "%{$search}%");
+            });
+        }
         if ($v = $request->input('pret_min'))   $q->where('pret', '>=', (float) $v);
         if ($v = $request->input('pret_max'))   $q->where('pret', '<=', (float) $v);
         if ($v = $request->input('material'))   $q->where('material', $v);
